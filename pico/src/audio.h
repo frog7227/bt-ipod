@@ -21,5 +21,7 @@ typedef struct {
 	uint32_t busy_us, busy_since; // time spent decoding
 	uint32_t received, lost; // radio packets
 	uint32_t late, latest; // USB packets that came later than after 1.5 ms, the worst in us
+	uint32_t writes, write_us; // of the log to the flash, the longest
+	uint32_t last_late, late_at, write_at;
 } audio_stats_t;
 extern volatile audio_stats_t audio_stats;

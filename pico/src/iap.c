@@ -8,6 +8,7 @@
 #define CURRENT_TRACK 1
 
 #define MAX_STRING 250       // bytes, without the final 0
+#define SETUP_TIME 2000      // what a car sets that soon was not a button
 #define BUTTON_TIMEOUT 1000  // a held button repeats its status every 30-100 ms
 #define POSITION_INTERVAL 500
 #define OBEY_TIME 1500       // how long the phone may take to play or pause
@@ -166,11 +167,52 @@ static void select_track(uint32_t index) {
 	if (index == CURRENT_TRACK || !was_playing) act(ACT_PLAY);
 }
 
+// Some cars know "repeat" only as on or off, and set theirs without being asked
+// when they connect: a 2012 Chevrolet Cruze says "all" and means "not this song".
+// That would change the phone every time. Leave the phone alone then, and make
+// all three modes available with two: "on" repeats the song, "off" goes back and
+// forth between off and all. A 2020 Bolt has three and sets none by itself.
+static bool two_modes;
+static uint8_t repeat_seen;          // modes the car has set, one bit each
+static uint8_t repeat_far, repeat_on; // last one of off and all, of all and one
+static uint32_t setup_at;
+static bool setup;
+
+static bool knows_one(void) { return repeat_seen & 2 || !(repeat_seen & 1); }
+
 static uint8_t set_repeat(uint8_t mode) {
 	static const action_t actions[] = {ACT_REPEAT_OFF, ACT_REPEAT_ONE, ACT_REPEAT_ALL};
 	if (mode > 2) return BAD_PARAM;
+	if (setup && iap_now() - setup_at < SETUP_TIME) {
+		two_modes = true;
+		repeat_seen = 1u << mode;
+		if (mode != 1) {
+			iap_log("car: %s by itself, ignored", action_name(actions[mode]));
+			return OK;
+		}
+	}
+	repeat_seen |= 1u << mode;
+	if (repeat_seen == 7) two_modes = false;
+	if (two_modes) {
+		if (knows_one()) mode = mode == 1 ? 1 : 2 - repeat_far;
+		else if (mode == 2) mode = repeat_on = repeat_on == 2 ? 1 : 2;
+	}
+	if (mode != 1) repeat_far = mode;
 	act(actions[mode]);
 	return OK;
+}
+
+// told_repeat is the mode of the phone in terms of the car.
+static uint8_t told_repeat(void) {
+	if (!two_modes) return state.repeat;
+	if (knows_one()) return state.repeat == 1 ? 1 : repeat_seen & 4 ? 2 : 0;
+	return state.repeat ? 2 : 0;
+}
+
+static void reset_repeat(void) {
+	two_modes = setup = false;
+	repeat_seen = repeat_on = 0;
+	repeat_far = state.repeat == 1 ? 0 : state.repeat;
 }
 static void set_shuffle(uint8_t mode) { act(mode ? ACT_SHUFFLE_ON : ACT_SHUFFLE_OFF); }
 
@@ -235,7 +277,10 @@ void iap_set_state(const player_state_t *new) {
 		notify_display(INFO_STATUS);
 	}
 	if (old.shuffle != state.shuffle) notify_display(INFO_SHUFFLE);
-	if (old.repeat != state.repeat) notify_display(INFO_REPEAT);
+	if (old.repeat != state.repeat) {
+		if (state.repeat != 1) repeat_far = state.repeat;
+		notify_display(INFO_REPEAT);
+	}
 	if (old.position != state.position || old.status != state.status) notify_position(position());
 }
 
@@ -260,6 +305,7 @@ static void general(uint8_t cmd, const uint8_t *p, size_t n) {
 	switch (cmd) {
 	case 0x03: begin(LINGO_GENERAL, 0x04); put8(extended_mode); end(); break;
 	case 0x05: case 0x06:
+		if (cmd == 0x05) setup = true, setup_at = iap_now();
 		if (extended_mode != (cmd == 0x05)) {
 			begin(LINGO_GENERAL, 2); put8(6); put8(cmd); put32(300); end(); // busy, for so many ms
 			extended_mode = cmd == 0x05;
@@ -339,7 +385,7 @@ static void simple_remote(uint8_t cmd, const uint8_t *p, size_t n) {
 	if (pressed & (1u << 3 | 1u << 5 | 1u << 11)) act(ACT_NEXT); // track, album, chapter
 	if (pressed & (1u << 4 | 1u << 6 | 1u << 12)) act(ACT_PREVIOUS);
 	if (pressed & 1u << 15) set_shuffle(!state.shuffle);
-	if (pressed & 1u << 16) set_repeat(state.repeat == 0 ? 2 : state.repeat == 2 ? 1 : 0);
+	if (pressed & 1u << 16) act(state.repeat == 0 ? ACT_REPEAT_ALL : state.repeat == 2 ? ACT_REPEAT_ONE : ACT_REPEAT_OFF);
 	if (pressed & 1u << 20) seek(ACT_FAST_FORWARD);
 	if (pressed & 1u << 21) seek(ACT_REWIND);
 	if (released & (1u << 20 | 1u << 21)) end_seek();
@@ -357,7 +403,7 @@ static bool state_info(uint8_t info) {
 	case 5: put8(5); put8(255); break;         // power
 	case 6: put32(0); break;                   // equalizer
 	case INFO_SHUFFLE: put8(state.shuffle); break;
-	case INFO_REPEAT: put8(state.repeat); break;
+	case INFO_REPEAT: put8(told_repeat()); break;
 	case 9: put16(2026); put8(1); put8(1); put8(0); put8(0); break; // there is no clock
 	case 10: put_zero(3); break;               // alarm
 	case 11: put8(255); break;                 // backlight
@@ -628,7 +674,7 @@ static void extended(uint16_t cmd, const uint8_t *p, size_t n) {
 	case 0x2a: begin(LINGO_EXTENDED, 0x2b); break;
 	case 0x2c: begin(LINGO_EXTENDED, 0x2d); put8(state.shuffle); break;
 	case 0x2e: ack_ext(OK, cmd); set_shuffle(p[0]); return;
-	case 0x2f: begin(LINGO_EXTENDED, 0x30); put8(state.repeat); break;
+	case 0x2f: begin(LINGO_EXTENDED, 0x30); put8(told_repeat()); break;
 	case 0x31: ack_ext(set_repeat(p[0]), cmd); return;
 	case 0x32: ack_ext(OK, cmd); return;
 	case 0x33: case 0x39: // display, black and white or color
@@ -690,6 +736,7 @@ void iap_reset(void) {
 	buttons = 0;
 	seeking = extended_mode = db_tracks = engaged = told_valid = false;
 	ext_events = disp_events = changed = 0;
+	reset_repeat();
 }
 
 void iap_init(const char *name, const char *serial) {

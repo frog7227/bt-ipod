@@ -1,8 +1,14 @@
 # Changes
 
-"In the car" means a 2020 Chevrolet Bolt EV.
+"In the car" means a 2020 Chevrolet Bolt EV, if no other is named.
 
 ## Pi Zero W and Zero 2 W
+
+### 1.5.2
+
+- Repeat in cars that only know on and off, such as a 2012 Chevrolet Cruze: all
+  three modes of the phone can be reached, and connecting no longer changes the
+  phone to "repeat all".
 
 ### 1.5.1
 
@@ -44,6 +50,15 @@
 - First version. Not recognised by the car.
 
 ## Pico W
+
+### 0.1.1
+
+- Repeat in cars that only know on and off, as in 1.5.2.
+- The log is written while music plays, too. Before, everything since the last pause
+  was lost when the car switched the power off. Writing does not disturb the
+  sound: 200 times within 150 s of music, no packet came late.
+- Does not ask a phone to pair again that has removed the Pico from its list.
+- The log tells the repeat and shuffle mode of the phone, and lasts longer.
 
 ### 0.1.0
 

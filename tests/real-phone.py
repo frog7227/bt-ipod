@@ -7,7 +7,7 @@ Pairs, connects, publishes tracks and prints what the other side asks for.
 Music is up to somebody else: bluealsad --profile=a2dp-source and
 aplay -D bluealsa:DEV=<address>
 """
-import sys, time
+import os, sys, time
 import dbus, dbus.service, dbus.mainloop.glib
 from gi.repository import GLib
 
@@ -62,6 +62,7 @@ class Player(dbus.service.Object):
     def __init__(self, path):
         super().__init__(bus, path)
         self.i, self.playing, self.base, self.since = 0, True, 0.0, time.time()
+        self.loop, self.shuffle = os.environ.get("LOOP", "None"), False
 
     def position(self):
         return self.base + (time.time() - self.since if self.playing else 0)
@@ -70,6 +71,7 @@ class Player(dbus.service.Object):
         title, artist, album, length = TRACKS[self.i]
         return dbus.Dictionary({
             "PlaybackStatus": "Playing" if self.playing else "Paused",
+            "LoopStatus": self.loop, "Shuffle": dbus.Boolean(self.shuffle),
             "Position": dbus.Int64(self.position() * 1e6),
             "CanGoNext": True, "CanGoPrevious": True, "CanPlay": True,
             "CanPause": True, "CanControl": True, "Identity": "Test phone",
@@ -104,6 +106,13 @@ class Player(dbus.service.Object):
     @dbus.service.method(PROPS, in_signature="s", out_signature="a{sv}")
     def GetAll(self, iface):
         return self.props()
+
+    @dbus.service.method(PROPS, in_signature="ssv")
+    def Set(self, iface, name, value):
+        if name == "LoopStatus": self.loop = str(value)
+        if name == "Shuffle": self.shuffle = bool(value)
+        say("SET", name, value)
+        self.PropertiesChanged(MPRIS, self.props(), [])
 
     @dbus.service.method(MPRIS)
     def Next(self):

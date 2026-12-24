@@ -29,7 +29,7 @@ func (s *Server) stateInfo(info dispremote.InfoType) interface{} {
 	case dispremote.InfoTypeShuffle:
 		return &dispremote.InfoShuffle{ShuffleState: ipod.BoolToByte(s.state.Shuffle)}
 	case dispremote.InfoTypeRepeat:
-		return &dispremote.InfoRepeat{RepeatState: uint8(s.state.Repeat)}
+		return &dispremote.InfoRepeat{RepeatState: uint8(s.repeat.told(s.state.Repeat))}
 	case dispremote.InfoTypeDateTime:
 		return &dispremote.InfoDateTime{
 			Year: uint16(now.Year()), Month: uint8(now.Month()), Day: uint8(now.Day()),
@@ -202,12 +202,4 @@ func (s *Server) setStateInfo(info dispremote.InfoType, data []byte) dispremote.
 		return dispremote.ACKStatusFailed
 	}
 	return dispremote.ACKStatusSuccess
-}
-
-func (s *Server) setRepeat(mode byte) byte {
-	if mode > 2 {
-		return byte(dispremote.ACKStatusBadParam)
-	}
-	s.do([...]player.Action{player.SetRepeatOff, player.SetRepeatOne, player.SetRepeatAll}[mode])
-	return 0
 }

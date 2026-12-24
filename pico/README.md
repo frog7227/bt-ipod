@@ -4,7 +4,7 @@ The same idea as on the Pi Zero, on a microcontroller: the phone sees a
 Bluetooth speaker, the car sees an iPod classic. No SD card, no operating
 system, ready about a second after it gets power.
 
-It works in a 2020 Chevrolet Bolt EV.
+It works in a 2020 Chevrolet Bolt EV and a 2012 Chevrolet Cruze.
 
 ## Installing
 
@@ -17,9 +17,9 @@ nobody else in.
 
 On a PC the Pico is a small drive `IPODBT`. `CONFIG.TXT` has the Bluetooth name:
 change it, save, unplug. `LOG1.TXT` is the log of the last start, `LOG2.TXT` the
-one before. A log contains titles and the Bluetooth address of the phone. It is
-written while no music plays: pause for a few seconds before you unplug, or the
-last part is missing.
+one before, up to `LOG4.TXT`. A log contains titles and the Bluetooth address of the
+phone. It is written about a second after something happened, and ends when its
+64 KB are full.
 
 ## Differences to the Pi Zero
 
@@ -39,11 +39,14 @@ hard work for this processor, and takes a decoder with a license of its own.
 
 - `src/iap.c` is the iPod protocol, ported from `../ipod-bt/iapsrv`.
   `test/compare.sh` proves that both give the same answers, also to the
-  recording of a real car.
+  recordings of real cars.
 - `src/usb.c` is the iPod on the USB port, `src/disk.c` the drive.
 - `src/audio.c` keeps half a second of compressed sound in reserve, decodes it,
   and resamples it to the clock of the car.
 - `src/bt.c` is the phone, with BTstack.
+- `src/log.c` writes the log to the flash, which stops both cores for a moment. It
+  does so right after a packet of sound has been handed over, so the next one is
+  still in time.
 
 Core 0 does Bluetooth and the protocol, core 1 USB and sound.
 

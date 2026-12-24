@@ -80,6 +80,7 @@ static uint32_t pcm[PCM_FRAMES]; // left and right in one
 static volatile uint32_t pcm_w, pcm_r; // free running
 static volatile bool usb_on;
 static volatile uint32_t last_packet;
+static volatile uint8_t starting;
 static int32_t last_l, last_r, fade_in;
 
 // The rate of the car's clock: 441 frames in 10 packets.
@@ -105,8 +106,11 @@ uint32_t __not_in_flash_func(audio_packet)(uint8_t *dst) {
 	pcm_r = r + MIN(n, have);
 	uint32_t t = time_us_32(), waited = t - last_packet;
 	last_packet = t;
-	if (waited > 1500) {
+	if (starting) starting--; // the car takes its time
+	else if (waited > 1500) {
 		audio_stats.late++;
+		audio_stats.last_late = waited;
+		audio_stats.late_at = t;
 		if (waited > audio_stats.latest) audio_stats.latest = waited;
 	}
 	audio_stats.packets++;
@@ -114,6 +118,7 @@ uint32_t __not_in_flash_func(audio_packet)(uint8_t *dst) {
 }
 
 void audio_streaming(bool on) {
+	starting = 2;
 	usb_on = on;
 	last_packet = time_us_32();
 }

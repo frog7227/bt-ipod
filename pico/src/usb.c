@@ -181,7 +181,12 @@ static uint16_t ipod_open(uint8_t rhport, tusb_desc_interface_t const *itf, uint
 // stumble over it.
 static void forget_packet(void) { usb_dpram->ep_buf_ctrl[EP_AUDIO & 0x0f].in = 0; }
 
-static void send_audio(void) { usbd_edpt_xfer(0, EP_AUDIO, audio_buf, audio_packet(audio_buf)); }
+static volatile uint32_t audio_at;
+static void send_audio(void) {
+	usbd_edpt_xfer(0, EP_AUDIO, audio_buf, audio_packet(audio_buf));
+	audio_at = time_us_32();
+}
+uint32_t usb_audio_at(void) { return audio_at; }
 
 static bool ipod_control(uint8_t rhport, uint8_t stage, tusb_control_request_t const *q) {
 	if (stage == CONTROL_STAGE_DATA && q->bmRequestType == 0x21 && q->bRequest == 9) { // SET_REPORT: from the car

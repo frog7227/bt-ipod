@@ -113,7 +113,7 @@ the `.uf2` file to the drive that appears.
 
 - the tests of the daemon, in `ipod-bt/`;
 - `pico/test/compare.sh`: the Pico has to give exactly the answers of the daemon,
-  to a recorded drive in a car and to 90,000 random requests.
+  to recorded drives in two cars and to 90,000 random requests.
 
 More, for changes to the respective parts:
 

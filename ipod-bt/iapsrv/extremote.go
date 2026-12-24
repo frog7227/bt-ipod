@@ -170,7 +170,7 @@ func (s *Server) handleExtRemote(req *ipod.Command) {
 			s.do(player.ShuffleOn)
 		}
 	case *extremote.GetRepeat:
-		ipod.Respond(req, s, &extremote.ReturnRepeat{Mode: extremote.RepeatMode(s.state.Repeat)})
+		ipod.Respond(req, s, &extremote.ReturnRepeat{Mode: extremote.RepeatMode(s.repeat.told(s.state.Repeat))})
 	case *extremote.SetRepeat:
 		ack(extremote.ACKStatus(s.setRepeat(byte(msg.Mode))))
 

@@ -70,6 +70,8 @@ type Server struct {
 	dbTracks bool // the car browses or selected from the database
 	engaged  bool // the car went all the way through the introduction
 
+	repeat repeatMapper
+
 	extEvents  uint32
 	dispEvents uint32
 	changed    uint32 // display remote events since the last status request
@@ -95,6 +97,7 @@ func (s *Server) Reset() {
 	s.extEvents = 0
 	s.dispEvents = 0
 	s.changed = 0
+	s.repeat.reset(s.state.Repeat)
 	ipod.TrxReset()
 }
 
@@ -171,6 +174,9 @@ func (s *Server) handleGeneral(cmd *ipod.Command) {
 		if auth.Major < 2 || auth.CertCurrentSection >= auth.CertMaxSection {
 			audio.Start(s)
 		}
+	}
+	if _, ok := cmd.Payload.(*general.EnterRemoteUIMode); ok {
+		s.repeat.setupAt = s.now()
 	}
 	wasExtended := s.dev.uimode == general.UIModeExtended
 	general.HandleGeneral(cmd, s, s.dev)
@@ -366,6 +372,7 @@ func (s *Server) SetState(st player.State) {
 		s.notifyDisp(dispremote.InfoTypeShuffle)
 	}
 	if old.Repeat != st.Repeat {
+		s.repeat.phoneChanged(st.Repeat)
 		s.notifyDisp(dispremote.InfoTypeRepeat)
 	}
 	if old.Position != st.Position || old.Status != st.Status {

@@ -16,9 +16,9 @@ Which one to take:
 | Needs        | an SD card                          | nothing else                 |
 | Unwilling cars | tries five kinds of iPod          | iPod classic only            |
 
-Both work in a 2020 Chevrolet Bolt EV, the Zero 2 W has only been tested in an
-emulator so far. Other cars with an iPod input should work, but nobody has
-tried.
+Both work in a 2020 Chevrolet Bolt EV, the Pico also in a 2012 Chevrolet Cruze. The
+Zero 2 W has only been tested in an emulator so far. Other cars with an iPod input
+should work, but nobody has tried.
 
 The finished files are attached to the releases of this repository.
 [docs/BUILDING.md](docs/BUILDING.md) explains how to build them yourself, and
@@ -83,6 +83,18 @@ pairing scheme from before Bluetooth 2.1, whose encryption is weaker.
 
 After changing the mode or the PIN, remove `ipod-bt` from the phone and pair
 again.
+
+## Repeat in cars that only know on and off
+
+A phone has three modes: off, all, and one song. If the car has them too, its
+button does the same. Some cars, such as a 2012 Chevrolet Cruze, only have on and
+off. There, "on" repeats the song, and "off" switches between off and all, so
+pressing the button goes through
+
+    this song (on) - all (off) - this song (on) - off (off)
+
+Such cars set a mode of their own when they connect. That is ignored, the phone
+keeps the mode it had.
 
 ## Sound quality
 

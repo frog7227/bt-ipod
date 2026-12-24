@@ -55,7 +55,6 @@ static uint32_t now(void) { return to_ms_since_boot(get_absolute_time()); }
 static bool due(uint32_t at) { return (int32_t)(now() - at) >= 0; }
 
 const char *bt_name(void) { return name; }
-bool bt_playing(void) { return streaming; }
 
 static bool tlv(const btstack_tlv_t **impl, void **context) {
 	*impl = NULL;
@@ -179,8 +178,14 @@ static void use_info(void) {
 }
 
 static void set_mode(uint8_t id, uint8_t value) {
+	static uint8_t logged[2];
+	if (id != 2 && id != 3) return;
 	if (id == 2) state.repeat = value == 2 ? 1 : value >= 3 ? 2 : 0;
 	if (id == 3) state.shuffle = value >= 2;
+	if (logged[id - 2] == value) return;
+	logged[id - 2] = value;
+	if (id == 2) log_line("bt: repeat %s", state.repeat == 0 ? "off" : state.repeat == 1 ? "one" : "all");
+	else log_line("bt: shuffle %s", state.shuffle ? "on" : "off");
 }
 
 static void on_controller(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size) {
@@ -305,6 +310,13 @@ static void on_media(uint8_t id, uint8_t *p, uint16_t size) {
 	expected = number + 1;
 	audio_stats.received++;
 	audio_push(p + pos + 1, size - pos - 1, count);
+}
+
+// Without a key the phone would be asked to pair, out of the blue.
+static bool paired(bd_addr_t addr) {
+	link_key_t key;
+	link_key_type_t type;
+	return gap_get_link_key_for_bd_addr(addr, key, &type);
 }
 
 static void remember(void) {
@@ -458,6 +470,7 @@ static void tick(btstack_timer_source_t *t) {
 		avrcp_at = now() + 10000;
 		avrcp_connect(phone, &cid);
 	}
+	if (!a2dp_cid && !connecting && have_last && due(retry_at) && !paired(last_phone)) have_last = false;
 	if (!a2dp_cid && !connecting && have_last && due(retry_at)) {
 		attempts++;
 		connecting = !a2dp_sink_establish_stream(last_phone, &a2dp_cid);

@@ -37,11 +37,16 @@ void iap_log(const char *format, ...) {
 	log_line("%s", b);
 }
 
+// The details of a song are a dozen answers each time. The first ones tell enough.
+static uint32_t details;
+
 void iap_out(const uint8_t *p, size_t n) {
 	static uint8_t frame[330];
 	if (!usb_active()) return;
 	// not the position, it is sent twice per second
-	if (!(n > 3 && p[0] == 4 && p[2] == 0x27 && p[3] == 4) && !(p[0] == 3 && p[1] == 9 && p[2] == 0)) log_packet(">", p, n);
+	bool dull = (n > 3 && p[0] == 4 && p[2] == 0x27 && p[3] == 4) || (p[0] == 3 && p[1] == 9 && p[2] == 0);
+	if (n > 2 && p[0] == 4 && p[2] == 0x43 && ++details > 60) dull = true;
+	if (!dull) log_packet(">", p, n);
 	usb_send(frame, iap_wrap(frame, p, n));
 }
 
@@ -52,12 +57,18 @@ void main_tick(void) {
 	if (usb_sessions() != session) {
 		session = usb_sessions();
 		iap_reset();
+		details = 0;
 	}
 	for (size_t n; (n = usb_receive(frame, sizeof frame));) {
 		log_packet("<", frame, n);
 		iap_frame(frame, n);
 	}
 	if (++ticks % 10 == 0 && usb_active()) iap_tick();
+	static uint32_t late;
+	if (late != audio_stats.late) {
+		late = audio_stats.late;
+		log_line("usb: packet of sound after %lu us, %ld us after a write", audio_stats.last_late, (int32_t)(audio_stats.late_at - audio_stats.write_at));
+	}
 	if (core1_alive != alive) {
 		alive = core1_alive;
 		watchdog_update();
@@ -125,7 +136,6 @@ int main(void) {
 	for (;;) {
 		sleep_ms(2);
 		if (crashed && iap_now() - start > 60000) crashed = 0, watchdog_hw->scratch[0] = 0;
-		// writing the flash stops both cores, not while there is sound
-		if (!bt_playing()) log_save();
+		log_save();
 	}
 }

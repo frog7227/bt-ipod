@@ -4,11 +4,14 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "audio.h"
 #include "config.h"
 #include "hardware/flash.h"
+#include "hardware/sync.h"
 #include "pico/critical_section.h"
 #include "pico/flash.h"
 #include "pico/stdlib.h"
+#include "usb.h"
 
 #define RING 16384
 static char ring[RING];
@@ -24,7 +27,22 @@ static const uint32_t *slot_header(uint32_t i) {
 }
 
 typedef struct { uint32_t offset; const uint8_t *data; } flash_job_t;
-static void do_program(void *p) { flash_range_program(((flash_job_t *)p)->offset, ((flash_job_t *)p)->data, FLASH_PAGE_SIZE); }
+static bool done;
+
+// Writing stops both cores for about half a millisecond. While there is sound the
+// USB needs a packet every millisecond, so start only when one was just handed over.
+#define SOUND_GAP 200 // us
+static bool sound(void) { return time_us_32() - usb_audio_at() < 50000; }
+static void do_program(void *p) {
+	uint32_t t = time_us_32(), t0 = t;
+	done = !sound() || t - usb_audio_at() < SOUND_GAP;
+	if (!done) return;
+	flash_range_program(((flash_job_t *)p)->offset, ((flash_job_t *)p)->data, FLASH_PAGE_SIZE);
+	t = time_us_32() - t;
+	audio_stats.writes++;
+	audio_stats.write_at = t0;
+	if (t > audio_stats.write_us) audio_stats.write_us = t;
+}
 
 void log_init(void) {
 	critical_section_init(&lock);
@@ -90,7 +108,16 @@ void log_save(void) {
 	memset(page, 0xff, sizeof page);
 	for (uint32_t i = 0; i < n; i++) page[skip + i] = ring[(at + i) % RING];
 	flash_job_t job = {LOG_FLASH_OFFSET + slot * LOG_SLOT_SIZE + base, page};
-	if (flash_safe_execute(do_program, &job, 100) == PICO_OK) saved = at + n;
+	if (sound()) {
+		uint32_t last = usb_audio_at(), t = time_us_32();
+		while (usb_audio_at() == last && time_us_32() - t < 1500) tight_loop_contents();
+	}
+	// Core 1 waits a little before and after, too. Without this, Bluetooth could get
+	// in between and make it wait for much longer.
+	uint32_t irq = save_and_disable_interrupts();
+	bool ok = flash_safe_execute(do_program, &job, 100) == PICO_OK && done;
+	restore_interrupts(irq);
+	if (ok) saved = at + n;
 }
 
 uint32_t log_end(void) { return head; }

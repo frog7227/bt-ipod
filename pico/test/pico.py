@@ -5,6 +5,8 @@
   pico.py stats [s]      sound statistics, and how they change within s seconds
   pico.py flash <uf2>    installs a program (also with the BOOTSEL button held)
   pico.py restart
+
+With more than one such device set PICO to the serial number of the right one.
 """
 import ctypes, fcntl, glob, os, struct, subprocess, sys, time
 
@@ -17,7 +19,8 @@ def find(vendor, *products):
         rd = lambda n: open(b + "/" + n).read().strip()
         try:
             # a Pico runs at full speed, the Pi Zero and genuine ones at high speed
-            if rd("idVendor") == vendor and rd("idProduct") in products and rd("speed") == "12":
+            if rd("idVendor") == vendor and rd("idProduct") in products and rd("speed") == "12" and (
+                    vendor != "05ac" or os.environ.get("PICO", "") in rd("serial")):
                 return b, "/dev/bus/usb/%03d/%03d" % (int(rd("busnum")), int(rd("devnum")))
         except OSError:
             pass
@@ -47,11 +50,11 @@ def log():
             return out.decode(errors="replace").replace("\r", "")
 
 
-NAMES = "packets decoded bad overruns underruns starts level_ms level_min_ms ppm busy_us busy_since received lost late latest".split()
+NAMES = "packets decoded bad overruns underruns starts level_ms level_min_ms ppm busy_us busy_since received lost late latest writes write_us".split()
 
 
 def stats():
-    return dict(zip(NAMES, struct.unpack("<8Ii6I", control(0xC0, 4, 60))))
+    return dict(zip(NAMES, struct.unpack("<8Ii8I", control(0xC0, 4, 68).ljust(68, b"\0"))))
 
 
 def flash(path):
@@ -91,6 +94,6 @@ if __name__ == "__main__":
         print(a)
         if len(sys.argv) > 2:
             t = float(sys.argv[2]); t0 = time.time(); time.sleep(t); b = stats(); t = time.time() - t0
-            print("in %.2f s: %d packets, %d frames decoded, core 1 busy %.1f %%, %d underruns, %d overruns, %d of %d radio packets lost, %d late USB packets (up to %d us); reserve %d ms, at least %d ms, %d ppm" % (
+            print("in %.2f s: %d packets, %d frames decoded, core 1 busy %.1f %%, %d underruns, %d overruns, %d of %d radio packets lost, %d late USB packets (up to %d us); reserve %d ms, at least %d ms, %d ppm; log written %d times, up to %d us" % (
                 t, b["packets"] - a["packets"], b["decoded"] - a["decoded"], (b["busy_us"] - a["busy_us"]) / t / 1e4,
-                b["underruns"] - a["underruns"], b["overruns"] - a["overruns"], b["lost"] - a["lost"], b["received"] - a["received"], b["late"] - a["late"], b["latest"], b["level_ms"], b["level_min_ms"], b["ppm"]))
+                b["underruns"] - a["underruns"], b["overruns"] - a["overruns"], b["lost"] - a["lost"], b["received"] - a["received"], b["late"] - a["late"], b["latest"], b["level_ms"], b["level_min_ms"], b["ppm"], b["writes"] - a["writes"], b["write_us"]))

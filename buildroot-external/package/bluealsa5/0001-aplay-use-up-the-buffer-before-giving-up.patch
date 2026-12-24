@@ -1,0 +1,22 @@
+aplay: use up the buffer before giving up
+
+Keep playing after a gap in the Bluetooth connection as long as there is
+anything left in the ALSA buffer.
+
+diff --git a/utils/aplay/alsa-pcm.c b/utils/aplay/alsa-pcm.c
+index 7b9e792..b6899fa 100644
+--- a/utils/aplay/alsa-pcm.c
++++ b/utils/aplay/alsa-pcm.c
+@@ -257,7 +257,11 @@ int alsa_pcm_write(
+ 
+ 	if (!drain) {
+ 
+-		if (frames + hw_avail < pcm->period_frames &&
++		/* 20 ms, which is more than the 5 ms before the end at which the caller
++		 * wakes up. A whole period would give away what a large buffer is for:
++		 * the first frames after a gap would not continue the playback but stop
++		 * it until the start threshold is reached again. */
++		if (frames + hw_avail < pcm->rate / 50 &&
+ 					snd_pcm_state(pcm->pcm) == SND_PCM_STATE_RUNNING) {
+ 			/* When the stream runs dry we drain the ALSA buffer and leave the
+ 			 * ALSA device stopped until fresh frames arrive from the server. */

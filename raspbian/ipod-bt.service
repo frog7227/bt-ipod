@@ -1,0 +1,16 @@
+[Unit]
+Description=Bluetooth audio for the USB iPod
+Wants=bluetooth.service ipod-gadget.service
+After=dbus.service bluetooth.service ipod-gadget.service
+
+[Service]
+ExecStartPre=-/usr/sbin/rfkill unblock bluetooth
+ExecStart=/usr/local/bin/ipod-bt -c /etc/ipod-bt.conf -logdir /var/log/ipod-bt
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+StateDirectory=ipod-bt
+Restart=always
+RestartSec=1
+Nice=-10
+
+[Install]
+WantedBy=multi-user.target

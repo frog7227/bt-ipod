@@ -1,0 +1,21 @@
+# Firmware settings. Those of ipod-bt are in ipod-bt.conf.
+kernel=zImage
+gpu_mem=16
+
+# The micro USB "USB" port (not "PWR IN") acts as a device
+dtoverlay=dwc2,dr_mode=peripheral
+dtparam=krnbt=on
+
+# Boot as fast as possible
+boot_delay=0
+disable_splash=1
+initial_turbo=30
+force_eeprom_read=0
+disable_poe_fan=1
+ignore_lcd=1
+camera_auto_detect=0
+display_auto_detect=0
+dtoverlay=disable-wifi
+
+# Serial console on GPIO 14/15, needs DEBUG_SHELL=1 in ipod-bt.conf as well
+#enable_uart=1

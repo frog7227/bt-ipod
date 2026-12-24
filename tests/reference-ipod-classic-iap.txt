@@ -1,0 +1,43 @@
+report descriptor 208 0600ff0901a1017508268000150009018501950582020109018502950982020109018503950d82020109018504951182020109018505951982020109018506953182020109018507955f8202010901850895c1820201090185099601018202010901850a9681018202010901850b9601028202010901850c96ff028202010901850d95059202010901850e95099202010901850f950d92020109018510951192020109018511951992020109018512953192020109018513955f9202010901851495c19202010901851595ff920201c0
+unasked: []
+iAP2 greeting                      00 ee                        -> 00 02 04 ee
+start IDPS                         00 38 00 01                  -> 00 02 04 38
+version of lingo 0, not identified 00 0f 00                     -> 00 02 04 0f
+identify as remote, no authentication 00 13 00 00 00 05 00 00 00 00 00 00 00 00 -> 00 02 02 13
+  then unasked: []
+mode                               00 03                        -> 00 02 07 03
+name                               00 07                        -> 00 08 69 50 6f 64 00
+software version                   00 09                        -> 00 0a 01 01 02
+model                              00 0d                        -> 00 0e 00 13 00 00 4d 42 31 34 37 4c 4c 00
+version of lingo 0                 00 0f 00                     -> 00 10 00 01 07
+version of lingo 1                 00 0f 01                     -> 00 10 01 01 01
+version of lingo 2                 00 0f 02                     -> 00 10 02 01 02
+version of lingo 3                 00 0f 03                     -> 00 10 03 01 05
+version of lingo 4                 00 0f 04                     -> 00 10 04 01 0d
+version of lingo 5                 00 0f 05                     -> 00 10 05 01 01
+version of lingo 6                 00 0f 06                     -> 00 02 04 0f
+version of lingo 7                 00 0f 07                     -> 00 10 07 01 00
+version of lingo 8                 00 0f 08                     -> 00 10 08 01 00
+version of lingo 9                 00 0f 09                     -> 00 02 04 0f
+version of lingo 10                00 0f 0a                     -> 00 10 0a 01 03
+version of lingo 11                00 0f 0b                     -> 00 10 0b 01 02
+version of lingo 12                00 0f 0c                     -> 00 10 0c 01 02
+version of lingo 13                00 0f 0d                     -> 00 02 04 0f
+version of lingo 14                00 0f 0e                     -> 00 02 04 0f
+max payload                        00 11                        -> 00 02 04 11
+options                            00 24                        -> 00 25 00 00 00 00 00 00 00 01
+options for lingo 0                00 4b 00                     -> 00 02 04 4b
+ui mode                            00 35                        -> 00 02 04 35
+event notification support         00 4d                        -> 00 02 04 4d
+unknown command                    00 99                        -> 00 02 04 99
+extended: play status              04 00 1c                     -> 04 00 01 04 00 1c
+display remote: state              03 0c 00                     -> 03 00 04 0c
+identify as car                    00 13 00 00 04 1d 00 00 00 02 00 00 02 00 -> 00 02 00 13 | 00 14
+  then unasked: []
+mode                               00 03                        -> 00 02 07 03
+name                               00 07                        -> 00 08 69 50 6f 64 00
+software version                   00 09                        -> 00 0a 01 01 02
+model                              00 0d                        -> 00 0e 00 13 00 00 4d 42 31 34 37 4c 4c 00
+version of lingo 0                 00 0f 00                     -> 00 10 00 01 07
+version of lingo 1                 00 0f 01                     -> 00 10 01 01 01
+version of lingo 2                 00 0f 02                     -> 00 10 02 01 02

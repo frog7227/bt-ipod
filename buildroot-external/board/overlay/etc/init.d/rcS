@@ -1,0 +1,49 @@
+#!/bin/sh
+# Everything there is to do before the daemons start.
+# The order matters: the car should find an iPod as early as possible.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mkdir -p /dev/pts /dev/shm
+mount -t devpts devpts /dev/pts
+mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
+mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /tmp
+mkdir -p /run/dbus /run/lock
+
+mount -t vfat -o ro,noatime,umask=022 /dev/mmcblk0p1 /boot
+# settings the shell needs, see config.go for the rest
+setting() {
+	sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\([[:alnum:]]*\).*/\1/p" /boot/ipod-bt.conf 2>/dev/null | tail -n 1
+}
+
+# Slow, and not needed by the gadget
+modprobe hci_uart &
+
+# g_ipod_gadget follows from ipod-bt, which knows what to look like
+modprobe g_ipod_audio
+modprobe g_ipod_hid
+
+# Pairings. Without that partition everything works until the next start.
+if mount -t ext4 -o noatime,commit=1 /dev/mmcblk0p3 /data; then
+	for dir in bluetooth bluealsa ipod-bt; do
+		mkdir -p /data/$dir
+		chmod 700 /data/$dir
+		mount -o bind /data/$dir /var/lib/$dir
+	done
+else
+	for dir in bluetooth bluealsa ipod-bt; do
+		mount -t tmpfs -o mode=0700 tmpfs /var/lib/$dir
+	done
+fi
+
+# A partition of its own: the one we boot from is never written to
+[ "$(setting DEBUG)" = 0 ] ||
+	mount -t vfat -o rw,noatime,flush,umask=022 /dev/mmcblk0p4 /log
+if [ "$(setting DEBUG_SHELL)" = 1 ]; then
+	(while :; do getty -n -l /bin/sh -L 115200 ttyS0 vt100; sleep 1; done) &
+fi
+
+hostname ipod-bt
+ip link set lo up 2>/dev/null || ifconfig lo up
+dbus-daemon --system

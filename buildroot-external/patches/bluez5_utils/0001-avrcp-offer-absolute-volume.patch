@@ -1,0 +1,28 @@
+From: ipod-bt
+Subject: avrcp: let phones hand over their volume
+
+5.79 offers the volume event to those phones only that do not support it (the
+check is reversed, fixed in later versions), so the others lower the sound
+themselves before they send it. Also answer with full volume as long as there
+is no audio connection yet: a phone that gets refused does not ask again.
+
+--- a/profiles/audio/avrcp.c
++++ b/profiles/audio/avrcp.c
+@@ -1674,7 +1674,7 @@
+ 	case AVRCP_EVENT_VOLUME_CHANGED:
+ 		volume = media_transport_get_device_volume(dev);
+ 		if (volume < 0)
+-			goto err;
++			volume = 127;
+ 
+ 		pdu->params[1] = volume;
+ 		len = 2;
+@@ -4268,7 +4268,7 @@
+ 	if (target->version < 0x0104)
+ 		return;
+ 
+-	if (!avrcp_volume_supported(target))
++	if (avrcp_volume_supported(target))
+ 		session->supported_events |=
+ 				(1 << AVRCP_EVENT_VOLUME_CHANGED);
+ 

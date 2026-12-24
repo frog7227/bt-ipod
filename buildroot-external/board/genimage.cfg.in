@@ -1,0 +1,56 @@
+image boot.vfat {
+	vfat {
+		label = "IPODBT"
+		files = {
+#BOOT_FILES#
+		}
+	}
+	size = 32M
+}
+
+# our logs, for people with a PC
+image log.vfat {
+	vfat {
+		label = "IPODLOG"
+	}
+	empty = true
+	size = 32M
+}
+
+# pairings, survives a power cut thanks to the journal
+image data.ext4 {
+	ext4 {
+		label = "data"
+		use-mke2fs = true
+		features = "^metadata_csum_seed,^orphan_file"
+	}
+	empty = true
+	size = 32M
+}
+
+image sdcard.img {
+	hdimage {
+	}
+
+	partition boot {
+		partition-type = 0xC
+		bootable = "true"
+		image = "boot.vfat"
+	}
+
+	partition rootfs {
+		partition-type = 0x83
+		image = "rootfs.squashfs"
+		size = 64M
+	}
+
+	partition data {
+		partition-type = 0x83
+		image = "data.ext4"
+	}
+
+	partition log {
+		partition-type = 0xC
+		image = "log.vfat"
+	}
+}

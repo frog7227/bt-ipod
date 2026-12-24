@@ -1,0 +1,32 @@
+== iAP2 first
+unasked: []
+  iAP2 greeting -> raw 02 00 ff 55 02 00 ee 10
+  iAP2 greeting -> raw 02 00 ff 55 02 00 ee 10
+  iAP2 greeting -> raw 02 00 ff 55 02 00 ee 10
+== IDPS
+unasked: []
+before: version of lingo 0         -> 00 00
+before: name                       -> 00 02 04 07
+before: software                   -> 00 02 04 09
+before: unknown                    -> 00 02 04 99
+IDPS: start                        -> 00 02 00 01 00 38
+IDPS: max payload                  -> 00 12 00 02 ff f9
+IDPS: options for lingo 0          -> 00 4c 00 03 00 00 00 00 06 3d ef f3 ff
+IDPS: options for lingo 2          -> 00 4c 00 04 02 00 00 00 00 00 00 1e 27
+IDPS: options for lingo 3          -> 00 4c 00 05 03 00 00 00 00 00 00 00 05
+IDPS: options for lingo 4          -> 00 4c 00 06 04 00 00 00 00 00 00 00 ee
+IDPS: options for lingo 10         -> 00 4c 00 07 0a 00 00 00 00 00 00 00 04
+IDPS: options for lingo 12         -> 00 4c 00 08 0c 00 00 00 00 00 00 00 01
+IDPS: version of lingo 0           -> 00 10 00 09 00 01 09
+IDPS: version of lingo 2           -> 00 10 00 0a 02 01 03
+IDPS: version of lingo 3           -> 00 10 00 0b 03 01 05
+IDPS: version of lingo 4           -> 00 10 00 0c 04 01 0e
+IDPS: version of lingo 10          -> 00 10 00 0d 0a 01 02
+IDPS: software                     -> 00 0a 00 0e 0f 08 08
+IDPS: model                        -> 00 0e 00 0f 00 26 00 00 4d 52 50 4a 32 4c 4c 00
+IDPS: tokens                       -> 00 3a 00 10 07 03 00 00 00 03 00 01 00 04 00 02 00 01 04 00 02 00 04 04 00 02 00 05 04 00 02 00 06 04 00 02 00 07
+IDPS: end                          -> 00 3c 00 11 00 | 00 14 00 01
+  then unasked: []
+IDPS: certificate (nonsense)       -> 00 16 00 12 0a | 00 14 00 02
+  then unasked: []
+1

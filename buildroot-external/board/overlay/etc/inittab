@@ -1,0 +1,5 @@
+::sysinit:/etc/init.d/rcS
+::respawn:/usr/sbin/start-bluetoothd
+::respawn:/usr/sbin/start-ipod-bt
+::ctrlaltdel:/sbin/reboot
+::shutdown:/bin/umount -a -r

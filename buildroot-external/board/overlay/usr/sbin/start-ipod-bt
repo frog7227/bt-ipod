@@ -1,0 +1,5 @@
+#!/bin/sh
+if grep -q " /log " /proc/mounts; then
+	exec /usr/bin/ipod-bt -c /boot/ipod-bt.conf -logdir /log 2>/dev/null
+fi
+exec /usr/bin/ipod-bt -c /boot/ipod-bt.conf -log /run/ipod-bt.log

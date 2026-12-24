@@ -1,0 +1,3 @@
+source "$BR2_EXTERNAL_IPODBT_PATH/package/bluealsa5/Config.in"
+source "$BR2_EXTERNAL_IPODBT_PATH/package/ipod-bt/Config.in"
+source "$BR2_EXTERNAL_IPODBT_PATH/package/ipod-gadget/Config.in"

@@ -1,0 +1,3 @@
+#!/bin/sh
+# only what an audio sink needs. ipod-bt has the kernel log in its own.
+exec /usr/libexec/bluetooth/bluetoothd -n -P battery,hostname,autopair,bap,bass,mcp,vcp,micp,ccp,csip,asha,midi >/dev/kmsg 2>&1

@@ -1,0 +1,15 @@
+# finished images, programs and packages: they belong to the releases
+/dist/
+
+# made by raspbian/cross-build.sh
+/raspbian/prebuilt/
+
+# downloaded by build-image.sh, into its own directory
+/buildroot-*.tar.gz
+
+# only there while pico/test/compare.sh runs
+/ipod-bt/iapsrv/replay_test.go
+
+/pico/build/
+__pycache__/
+*.log

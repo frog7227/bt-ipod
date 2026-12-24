@@ -1,0 +1,7 @@
+config BR2_PACKAGE_IPOD_BT
+	bool "ipod-bt"
+	depends on BR2_PACKAGE_HOST_GO_TARGET_ARCH_SUPPORTS
+	depends on BR2_PACKAGE_BLUEALSA5
+	select BR2_PACKAGE_DBUS
+	help
+	  The daemon that connects the iPod accessory protocol to BlueZ.

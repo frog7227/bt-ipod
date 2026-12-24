@@ -1,0 +1,8 @@
+config BR2_PACKAGE_IPOD_GADGET
+	bool "ipod-gadget"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Kernel modules that present the USB interfaces of an iPod.
+
+comment "ipod-gadget needs a Linux kernel to be built"
+	depends on !BR2_LINUX_KERNEL

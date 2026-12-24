@@ -1,0 +1,25 @@
+config BR2_PACKAGE_BLUEALSA5
+	bool "bluealsa5"
+	depends on !BR2_STATIC_LIBS
+	depends on BR2_TOOLCHAIN_HAS_THREADS_NPTL
+	depends on BR2_TOOLCHAIN_HAS_SYNC_4
+	depends on BR2_USE_WCHAR
+	depends on BR2_USE_MMU
+	depends on BR2_INSTALL_LIBSTDCPP # fdk-aac
+	depends on !BR2_PACKAGE_BLUEZ_ALSA
+	select BR2_PACKAGE_ALSA_LIB
+	select BR2_PACKAGE_ALSA_LIB_PCM
+	select BR2_PACKAGE_ALSA_LIB_MIXER
+	select BR2_PACKAGE_BLUEZ5_UTILS
+	select BR2_PACKAGE_BLUEZ5_UTILS_PLUGINS_AUDIO
+	select BR2_PACKAGE_FDK_AAC
+	select BR2_PACKAGE_LIBGLIB2
+	select BR2_PACKAGE_LIBOPENAPTX
+	select BR2_PACKAGE_LIBSAMPLERATE
+	select BR2_PACKAGE_SBC
+	help
+	  BlueALSA 5. The version in Buildroot lacks the adaptive resampler
+	  of bluealsa-aplay, which is what keeps the clock of the phone and
+	  the one of the car together.
+
+	  https://github.com/arkq/bluez-alsa

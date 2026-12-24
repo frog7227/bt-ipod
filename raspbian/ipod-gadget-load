@@ -1,0 +1,3 @@
+#!/bin/sh
+# g_ipod_gadget follows from ipod-bt, which knows what to look like
+modprobe g_ipod_audio && modprobe g_ipod_hid

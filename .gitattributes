@@ -1,0 +1,5 @@
+# Everything here runs on Linux. With Windows line ends neither the scripts nor
+# the patches work.
+* text=auto eol=lf
+*.bin  binary
+*.cert binary

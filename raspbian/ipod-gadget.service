@@ -1,0 +1,15 @@
+[Unit]
+Description=iPod on the USB port
+DefaultDependencies=no
+After=systemd-remount-fs.service systemd-udevd.service
+Before=sysinit.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/ipod-gadget-load
+ExecStop=-/sbin/modprobe -r g_ipod_gadget g_ipod_hid g_ipod_audio
+
+[Install]
+WantedBy=sysinit.target
